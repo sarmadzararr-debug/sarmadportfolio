@@ -1,4 +1,4 @@
- <!-- Release Versoin 1.0.1 -->
+<!-- Released Version 1.0.2 -->
 
 <!DOCTYPE html>
 <html lang="en">
@@ -360,6 +360,77 @@
       .projects-grid, .values-grid, .skills { grid-template-columns: 1fr; }
       form { padding: 22px; }
     }
+
+    /* ===================== CHATBOT STYLES ===================== */
+  .chat-fab {
+    position: fixed; bottom: 30px; right: 30px;
+    width: 58px; height: 58px; border-radius: 50%;
+    background: var(--accent); color: #fff; border: none;
+    cursor: pointer; display: flex; align-items: center;
+    justify-content: center; font-size: 1.5rem;
+    box-shadow: 0 8px 32px rgba(37,99,235,0.35);
+    z-index: 1000; transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .chat-fab:hover { transform: scale(1.1); background: var(--accent-dark); }
+  .chat-fab.open .chat-fab-icon { transform: rotate(90deg); }
+  .chat-fab .chat-fab-icon { transition: transform 0.3s ease; }
+
+  .chat-window {
+    position: fixed; bottom: 104px; right: 30px;
+    width: 360px; max-height: 520px; border-radius: 24px;
+    background: var(--surface); border: 1px solid var(--border);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.18);
+    display: flex; flex-direction: column; z-index: 999; overflow: hidden;
+    opacity: 0; visibility: hidden; transform: translateY(16px) scale(0.97);
+    transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease;
+  }
+  .chat-window.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+
+  .chat-header {
+    background: var(--accent); color: #fff; padding: 18px 20px;
+    display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+  }
+  .chat-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(255,255,255,0.2); display: flex;
+    align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;
+  }
+  .chat-header-info h4 { font-size: 0.95rem; font-weight: 700; }
+  .chat-header-info span { font-size: 0.78rem; opacity: 0.85; }
+  .chat-close { margin-left: auto; background: none; border: none; color: #fff; font-size: 1.2rem; cursor: pointer; opacity: 0.8; transition: opacity 0.2s; padding: 4px; }
+  .chat-close:hover { opacity: 1; }
+
+  .chat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .msg { max-width: 82%; padding: 10px 14px; border-radius: 18px; font-size: 0.9rem; line-height: 1.5; animation: msgIn 0.2s ease; }
+  @keyframes msgIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  .msg.bot { background: var(--bg); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 6px; align-self: flex-start; }
+  .msg.user { background: var(--accent); color: #fff; border-bottom-right-radius: 6px; align-self: flex-end; }
+  .msg.typing { background: var(--bg); border: 1px solid var(--border); align-self: flex-start; padding: 12px 16px; }
+  .typing-dots { display: flex; gap: 4px; }
+  .typing-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: bounce 1.2s infinite; }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100% { transform:translateY(0); } 30% { transform:translateY(-6px); } }
+
+  .chat-suggestions { padding: 0 16px 10px; display: flex; flex-wrap: wrap; gap: 6px; flex-shrink: 0; }
+  .suggestion-btn { background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 0.78rem; font-weight: 600; color: var(--text); cursor: pointer; transition: 0.2s ease; }
+  .suggestion-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .chat-input-row { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); flex-shrink: 0; background: var(--surface); }
+  .chat-input { flex: 1; border: 1px solid var(--border); border-radius: 999px; padding: 10px 16px; background: var(--input-bg); color: var(--text); outline: none; font-size: 0.9rem; transition: border-color 0.2s; }
+  .chat-input:focus { border-color: var(--accent); }
+  .chat-send { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #fff; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; transition: background 0.2s, transform 0.2s; }
+  .chat-send:hover { background: var(--accent-dark); transform: scale(1.08); }
+
+  @media (max-width: 680px) {
+    .chat-window { width: calc(100vw - 32px); right: 16px; bottom: 96px; }
+    .chat-fab { right: 16px; bottom: 20px; }
+    .back-to-top { right: 78px; bottom: 20px; }
+  }
+
   </style>
 </head>
 <body>
@@ -663,101 +734,218 @@
   <a href="#home" class="back-to-top" id="backToTop" aria-label="Scroll to top">↑</a>
 
   <script>
-    const menuBtn = document.getElementById("menuBtn");
-    const navLinksContainer = document.getElementById("navLinks");
-    const links = navLinksContainer.querySelectorAll("a");
+    document.addEventListener("DOMContentLoaded", () => {
+      const menuBtn = document.getElementById("menuBtn");
+      const navLinksContainer = document.getElementById("navLinks");
+      const links = navLinksContainer.querySelectorAll("a");
 
-    menuBtn.addEventListener("click", () => navLinksContainer.classList.toggle("open"));
-    links.forEach(link => link.addEventListener("click", () => navLinksContainer.classList.remove("open")));
+      menuBtn.addEventListener("click", () => navLinksContainer.classList.toggle("open"));
+      links.forEach(link => link.addEventListener("click", () => navLinksContainer.classList.remove("open")));
 
-    const revealObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.14 });
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.14 });
 
-    document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
+      document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
 
-    const themeToggle = document.getElementById("themeToggle");
-    if (localStorage.getItem("theme") === "dark") {
-      document.documentElement.setAttribute("data-theme", "dark");
-      themeToggle.innerText = "☀️";
-    }
-
-    themeToggle.addEventListener("click", () => {
-      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-      if (isDark) {
-        document.documentElement.removeAttribute("data-theme");
-        localStorage.setItem("theme", "light");
-        themeToggle.innerText = "🌙";
-      } else {
+      const themeToggle = document.getElementById("themeToggle");
+      if (localStorage.getItem("theme") === "dark") {
         document.documentElement.setAttribute("data-theme", "dark");
-        localStorage.setItem("theme", "dark");
         themeToggle.innerText = "☀️";
       }
-    });
 
-    const sections = document.querySelectorAll(".section-target");
-    const navItems = document.querySelectorAll(".nav-item");
-
-    window.addEventListener("scroll", () => {
-      let current = "";
-      sections.forEach(section => {
-        if (pageYOffset >= section.offsetTop - 100) current = section.getAttribute("id");
-      });
-      navItems.forEach(li => {
-        li.classList.remove("active");
-        if (li.getAttribute("href") === `#${current}`) li.classList.add("active");
-      });
-    });
-
-    const backToTopBtn = document.getElementById("backToTop");
-    window.addEventListener("scroll", () => {
-      backToTopBtn.classList.toggle("show", window.scrollY > 500);
-    });
-
-    const contactForm = document.getElementById("contactForm");
-    const submitBtn = document.getElementById("submitBtn");
-    const formStatus = document.getElementById("formStatus");
-    const endpointUrl = "https://formspree.io/f/mvznranb";
-
-    contactForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const originalText = submitBtn.innerText;
-      submitBtn.innerText = "Sending...";
-      submitBtn.disabled = true;
-      formStatus.style.display = "none";
-
-      try {
-        const response = await fetch(endpointUrl, {
-          method: "POST",
-          body: new FormData(contactForm),
-          headers: { "Accept": "application/json" }
-        });
-
-        if (response.ok) {
-          formStatus.innerText = "Message sent! I'll get back to you soon.";
-          formStatus.style.color = "var(--accent)";
-          contactForm.reset();
+      themeToggle.addEventListener("click", () => {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        if (isDark) {
+          document.documentElement.removeAttribute("data-theme");
+          localStorage.setItem("theme", "light");
+          themeToggle.innerText = "🌙";
         } else {
-          const data = await response.json();
-          formStatus.innerText = data.errors
-            ? data.errors.map(e => e.message).join(", ")
-            : "Something went wrong. Please try again.";
-          formStatus.style.color = "#d32f2f";
+          document.documentElement.setAttribute("data-theme", "dark");
+          localStorage.setItem("theme", "dark");
+          themeToggle.innerText = "☀️";
         }
-      } catch {
-        formStatus.innerText = "Network error. Please try again later.";
-        formStatus.style.color = "#d32f2f";
-      } finally {
-        formStatus.style.display = "block";
-        submitBtn.innerText = originalText;
-        submitBtn.disabled = false;
-      }
+      });
+
+      const sections = document.querySelectorAll(".section-target");
+      const navItems = document.querySelectorAll(".nav-item");
+
+      window.addEventListener("scroll", () => {
+        let current = "";
+        sections.forEach(section => {
+          if (pageYOffset >= section.offsetTop - 100) current = section.getAttribute("id");
+        });
+        navItems.forEach(li => {
+          li.classList.remove("active");
+          if (li.getAttribute("href") === `#${current}`) li.classList.add("active");
+        });
+      });
+
+      const backToTopBtn = document.getElementById("backToTop");
+      window.addEventListener("scroll", () => {
+        backToTopBtn.classList.toggle("show", window.scrollY > 500);
+      });
+
+      const contactForm = document.getElementById("contactForm");
+      const submitBtn = document.getElementById("submitBtn");
+      const formStatus = document.getElementById("formStatus");
+      const endpointUrl = "https://formspree.io/f/mvznranb";
+
+      contactForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const originalText = submitBtn.innerText;
+        submitBtn.innerText = "Sending...";
+        submitBtn.disabled = true;
+        formStatus.style.display = "none";
+
+        try {
+          const response = await fetch(endpointUrl, {
+            method: "POST",
+            body: new FormData(contactForm),
+            headers: { "Accept": "application/json" }
+          });
+
+          if (response.ok) {
+            formStatus.innerText = "Message sent! I'll get back to you soon.";
+            formStatus.style.color = "var(--accent)";
+            contactForm.reset();
+          } else {
+            const data = await response.json();
+            formStatus.innerText = data.errors
+              ? data.errors.map(e => e.message).join(", ")
+              : "Something went wrong. Please try again.";
+            formStatus.style.color = "#d32f2f";
+          }
+        } catch {
+          formStatus.innerText = "Network error. Please try again later.";
+          formStatus.style.color = "#d32f2f";
+        } finally {
+          formStatus.style.display = "block";
+          submitBtn.innerText = originalText;
+          submitBtn.disabled = false;
+        }
+      });
+
+      /* ═══════════════════ CHATBOT ENGINE ═══════════════════ */
+      const chatFab      = document.getElementById("chatFab");
+      const chatWindow   = document.getElementById("chatWindow");
+      const chatClose    = document.getElementById("chatClose");
+      const chatMessages = document.getElementById("chatMessages");
+      const chatInput    = document.getElementById("chatInput");
+      const chatSend     = document.getElementById("chatSend");
+      const chatSuggestions = document.getElementById("chatSuggestions");
+
+      const KB = [
+    { patterns: ["who are you","what are you","introduce","about this bot"], answer: "I'm Sarmad's portfolio assistant 🤖 I can tell you about his skills, projects, background, and availability. What would you like to know?" },
+    { patterns: ["who is sarmad","about sarmad","tell me about sarmad","background","about him"], answer: "M Sarmad Zarrar is a self-taught developer from Gujranwala, Pakistan. He's a student learning Python, HTML, CSS, and JavaScript by building real projects. He's interested in automation and AI tools." },
+    { patterns: ["where","location","from","country","city","pakistan","gujranwala"], answer: "Sarmad is based in Gujranwala, Punjab, Pakistan. 📍" },
+    { patterns: ["skill","know","technology","tech stack","what can he do","languages","tools"], answer: "Sarmad's skills:\n\n🐍 Python — scripting, file I/O, CLI tools, APIs\n🌐 HTML & CSS — responsive layouts, Flexbox, Grid\n⚡ JavaScript — DOM, async fetch, localStorage\n🛠 Tools — Git, GitHub, VS Code, AI-assisted dev" },
+    { patterns: ["python"], answer: "Sarmad uses Python for scripting, CLI tools, file handling (CSV), and REST API calls. He's built a Student Management System and Weather Fetcher in Python." },
+    { patterns: ["javascript","js"], answer: "Sarmad uses vanilla JavaScript — DOM manipulation, event handling, async/await, and localStorage. No frameworks yet; he's building foundations first." },
+    { patterns: ["html","css","web"], answer: "Sarmad builds responsive websites using HTML and CSS — Flexbox, Grid, custom properties, and dark/light theming. This portfolio is a live example!" },
+    { patterns: ["project","work","built","portfolio","what has he made"], answer: "Sarmad's 6 projects:\n\n1. 📋 Student Management System (Python)\n2. ✅ To-Do List Web App (HTML/CSS/JS)\n3. 🧮 Interactive Calculator (HTML/CSS/JS)\n4. 🌤 Weather Fetcher CLI (Python/API)\n5. 🎮 Number Guessing Game (Python)\n6. 🌐 This Portfolio Website\n\nScroll up to Projects to see them!" },
+    { patterns: ["hire","available","open to work","job","internship","freelance","opportunity"], answer: "Yes! Sarmad is open to:\n\n💼 Internships\n👨‍💻 Junior developer roles\n🤝 Freelance projects\n🔗 Collaborations\n\nUse the Contact section to reach out!" },
+    { patterns: ["contact","reach","email","message","connect"], answer: "Contact Sarmad via:\n\n🐙 GitHub: github.com/sarmadzararr-debug\n📧 Use the Contact form on this page\n\nHe responds as soon as possible!" },
+    { patterns: ["github"], answer: "Sarmad's GitHub: github.com/sarmadzararr-debug 🐙\n\nProject repos are being added — check back soon!" },
+    { patterns: ["student","studying","exam","education"], answer: "Sarmad is a student preparing for competitive exams while simultaneously building his dev skills. Self-taught and project-driven." },
+    { patterns: ["experience","beginner","level","junior"], answer: "Sarmad is a beginner developer — and honest about it. 6 real projects built, strong core fundamentals, improving with every build." },
+    { patterns: ["ai","automation","interest","future","goal"], answer: "Sarmad is interested in AI tools, automation, and eventually full-stack development. He already uses AI actively in his dev workflow." },
+    { patterns: ["hello","hi","hey","greet","good morning","good afternoon"], answer: "Hey there! 👋 I'm Sarmad's assistant. Ask me about his skills, projects, or how to hire him!" },
+    { patterns: ["thanks","thank you","thx","appreciate"], answer: "You're welcome! 😊 Feel free to ask anything else, or use the Contact section to reach Sarmad directly." },
+    { patterns: ["bye","goodbye","see you","later"], answer: "Goodbye! 👋 If you'd like to work with Sarmad, use the Contact form. Have a great day!" }
+  ];
+
+  function getBotResponse(input) {
+    const lower = input.toLowerCase().trim();
+    for (const entry of KB) {
+      if (entry.patterns.some(p => lower.includes(p))) return entry.answer;
+    }
+    return "I'm not sure about that. Try asking about Sarmad's skills, projects, location, availability, or how to contact him. 😊";
+  }
+
+  function appendMsg(text, role) {
+    const div = document.createElement("div");
+    div.className = `msg ${role}`;
+    div.style.whiteSpace = "pre-line";
+    div.textContent = text;
+    chatMessages.appendChild(div);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function showTyping() {
+    const div = document.createElement("div");
+    div.className = "msg typing";
+    div.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+    chatMessages.appendChild(div);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    return div;
+  }
+
+  function sendMessage(text) {
+    if (!text.trim()) return;
+    chatInput.value = "";
+    chatSuggestions.style.display = "none";
+    appendMsg(text, "user");
+    const typingEl = showTyping();
+    setTimeout(() => { typingEl.remove(); appendMsg(getBotResponse(text), "bot"); }, 600 + Math.random() * 400);
+  }
+
+  chatSend.addEventListener("click", () => sendMessage(chatInput.value));
+  chatInput.addEventListener("keydown", e => { if (e.key === "Enter") sendMessage(chatInput.value); });
+  chatSuggestions.querySelectorAll(".suggestion-btn").forEach(btn => {
+    btn.addEventListener("click", () => sendMessage(btn.textContent));
+  });
+
+  function openChat() {
+    chatWindow.classList.add("open"); chatFab.classList.add("open");
+    chatFab.querySelector(".chat-fab-icon").textContent = "✕";
+    chatInput.focus();
+    if (chatMessages.children.length === 0) {
+      setTimeout(() => appendMsg("👋 Hi! I'm Sarmad's portfolio assistant. Ask me about his skills, projects, or availability!", "bot"), 300);
+    }
+  }
+  function closeChat() {
+    chatWindow.classList.remove("open"); chatFab.classList.remove("open");
+    chatFab.querySelector(".chat-fab-icon").textContent = "💬";
+  }
+
+  chatFab.addEventListener("click", () => chatWindow.classList.contains("open") ? closeChat() : openChat());
+  chatClose.addEventListener("click", closeChat);
+  document.addEventListener("click", (e) => { if (!chatWindow.contains(e.target) && !chatFab.contains(e.target)) closeChat(); });
     });
   </script>
+
+  <button class="chat-fab" id="chatFab" aria-label="Open chat assistant">
+    <span class="chat-fab-icon">💬</span>
+  </button>
+
+  <div class="chat-window" id="chatWindow" role="dialog" aria-label="Portfolio assistant">
+    <div class="chat-header">
+      <div class="chat-avatar">🤖</div>
+      <div class="chat-header-info">
+        <h4>Sarmad's Assistant</h4>
+        <span>Ask me anything about Sarmad</span>
+      </div>
+      <button class="chat-close" id="chatClose" aria-label="Close chat">✕</button>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-suggestions" id="chatSuggestions">
+      <button class="suggestion-btn">Who are you?</button>
+      <button class="suggestion-btn">What skills does Sarmad have?</button>
+      <button class="suggestion-btn">Show me his projects</button>
+      <button class="suggestion-btn">Is he available to hire?</button>
+      <button class="suggestion-btn">Where is he from?</button>
+    </div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chatInput" type="text" placeholder="Ask something..." autocomplete="off" />
+      <button class="chat-send" id="chatSend" aria-label="Send message">➤</button>
+    </div>
+  </div>
+
 </body>
 </html>
